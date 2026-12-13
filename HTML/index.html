@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang='zh-hans'>
+<html lang="zh-hans">
 
 <head>
     <meta charset="UTF-8">
@@ -24,7 +24,7 @@
 <body class="text-gray-main">
     <div class="container-title">
         <h1>x265 教程<span class="text-blue-emph"> HTML 完整版</span></h1>
-        <p>欢迎阅读！若有任何问题，请加入 QQ 群<a href='https://jq.qq.com/?_wv=1027&k=5YJFXyf'>691892901</a>。本教程是对 HEVC 编码的业余分析，仅具备业余参考价值。入门时，请先阅读 x264 视频压缩教程综合版，并可参考急用版教程进行编码压制。教程地图、工具下载见：<a href="https://iavoe.github.io/">iavoe.github.io</a>。</p>
+        <p>欢迎阅读！若有任何问题，请加入 QQ 群<a href="https://jq.qq.com/?_wv=1027&k=5YJFXyf">691892901</a>。本教程是对 HEVC 编码的业余分析，仅具备业余参考价值。入门时，请先阅读 x264 视频压缩教程综合版，并可参考急用版教程进行编码压制。教程地图、工具下载见：<a href="https://iavoe.github.io/">iavoe.github.io</a>。</p>
 
         <h2>目录</h2>
         <ul class="font-monospace text-smaller">
@@ -420,7 +420,7 @@ ffmpeg.exe &lt;串流方式导入视频&gt;	-thread_queue_size &lt;源平均码�
         <p>由于动态向量预测得到的向量本身就已经足够靠谱，因此编码器会以“预测动态向量（PMV）+ 动态向量差（MVD）”的形式记录每个帧间块的动态信息，再冗余掉相同的预测动态向量，从而进一步提高压缩。纵然一支动态向量的信息不多，但放眼到整个视频的所有帧间参考时，质变也就产生了。</p>
 
         <h3>并合模式预测（Merge Mode）</h3>
-        <p>为当前块提供一个运动信息候选列表。列表的 5 个参选块（Candidate），2 个备选块来自空域和时域相邻编码块（Neighbour CB）的运动信息（不是预测块 PB 或帧内编码的 CB，否则没有动态向量）。当前块合并多数相邻块的动态信息（动态向量和参考帧索引），<i>直接略过动态搜索</i>，降低完算性（Deterministic），在匀速移动和静止的画面中就能找到可靠的动态向量。</p>
+        <p>为当前块提供一个运动信息候选列表。列表的 5 个参选块（Candidate），2 个备选块来自空域和时域相邻编码块（Neighbour CB）的运动信息（不是预测块 PB 或帧内编码的 CB，否则没有动态向量）。当前块合并多数相邻块的动态信息（动态向量和参考帧索引），<i>直接略过动态搜索</i>，降低算法确定性（Deterministic），在匀速移动和静止的画面中就能找到可靠的动态向量。</p>
         <p>由于并合模式跳过了动态搜索，因此编码块中的“动态信息”即“对某个相邻块的引用注释”。</p>
         <div class="align-items-center">
             <img loading="lazy" src="files/mpmemc/Merge-Mode.png" alt="Merge Mode" class="img-medium">
@@ -741,6 +741,7 @@ ffmpeg.exe &lt;串流方式导入视频&gt;	-thread_queue_size &lt;源平均码�
                         </ul>
                     </li>
                 </ol>
+            </li>
             <li><b>更新（Update）：</b>
                 <ul>
                     <li>避免先前两帧相隔采样弄丢细节的运动补偿修正，起到包括混叠消除（Aliasing Cancellation），频率一致性对齐（亮度与高频信号分布），动态信息对齐（时间平滑滤波）的作用</li>
@@ -749,7 +750,7 @@ ffmpeg.exe &lt;串流方式导入视频&gt;	-thread_queue_size &lt;源平均码�
                 </ul>
             </li>
         </ol>
-        <p>经历三个步骤后得到一级分解“低频子带” L 带：<span class="text-blue-math">\(c_0, c_2, c_4, \cdots\)</span>，及“高频子带” H 带：<span class="text-blue-math">\(d_1, d_3, d_5, \cdots\)</span>。同时，接下来的第 2、3 级分解只对低频子带继续，上级得出的高频子带不再参与下级分解</p>
+        <p>经历三个步骤后得到一级分解“低频子带”L 带：<span class="text-blue-math">\(c_0, c_2, c_4, \cdots\)</span>，及“高频子带”H 带：<span class="text-blue-math">\(d_1, d_3, d_5, \cdots\)</span>。同时，接下来的第 2、3 级分解只对低频子带继续，上级得出的高频子带不再参与下级分解</p>
         <div class="align-items-center">
             <img loading="lazy" src="files/weighted-prediction/Lifting-Scheme-Temporal-MC.png" alt="Lifting Scheme Temporal MC" class="img-medium">
             <p class="text-gray-side">图：基于提升式小波变换的时域运动补偿。</p>
@@ -1105,7 +1106,8 @@ ffmpeg.exe &lt;串流方式导入视频&gt;	-thread_queue_size &lt;源平均码�
 
             <h3>夹角模式（Direct，35 种）</h3>
             <div id="LR-UD-023" class="col-10">
-                <p>将渐变（斜面）预测块 PB 无损压缩为编码块 CB 中全部画面与参考源共角的夹角<span class="text-blue-math">\(\theta\)</span>拓补结构。通过穷举所有<span class="text-blue-math">\(p(x, y)\)</span>的夹角以尝试对齐上方横向参考源<span class="text-blue-math">\(t(x)\)</span>，或左侧纵向参考源<span class="text-blue-math">\(l(y)\)</span>中差异最小的点<span class="text-blue-math">\(t(x\pm n)\)</span>或纵向的<span class="text-blue-math">\(l(y\pm n)\)</span>构成直角三角。用三角函数<span class="text-blue-math">\(\frac{opp}{adj} = \tan\theta\)</span>得预测像素<span class="text-blue-math">\(p\)</span>的夹角<span class="text-blue-math">\(\theta\)</span>
+                <p>将渐变（斜面）预测块 PB 无损压缩为编码块 CB 中全部画面与参考源共角的夹角<span class="text-blue-math">\(\theta\)</span>拓补结构。通过穷举所有<span class="text-blue-math">\(p(x, y)\)</span>的夹角以对齐上方横向参考源<span class="text-blue-math">\(t(x)\)</span>，或左侧纵向参考源<span class="text-blue-math">\(l(y)\)</span>中差异最小的点<span class="text-blue-math">\(t(x\pm n)\)</span>或纵向的<span class="text-blue-math">\(l(y\pm n)\)</span>构成直角三角。</p>
+                <p>用三角函数<span class="text-blue-math">\(\frac{opp}{adj} = \tan\theta\)</span>得预测像素<span class="text-blue-math">\(p\)</span>的夹角<span class="text-blue-math">\(\theta\)</span></p>
             </div>
 
             <img loading="lazy" src="files/intra-prediction/Directional-Coding-Modes.png" alt="Directional Coding Modes" id="LR-UD-024" class="img-small img-right col-2 mb-auto">
@@ -1314,14 +1316,14 @@ ffmpeg.exe &lt;串流方式导入视频&gt;	-thread_queue_size &lt;源平均码�
                 <tr>
                     <td></td>
                     <td></td>
-                    <td colspan='4'>↑</td>
-                    <td colspan='3'>↑</td>
+                    <td colspan="4">↑</td>
+                    <td colspan="3">↑</td>
                 </tr>
                 <tr>
                     <td></td>
                     <td></td>
-                    <td colspan='4'>编码器虚构，治码率波动</td>
-                    <td colspan='3'>存储参考帧/待显示帧</td>
+                    <td colspan="4">编码器虚构，治码率波动</td>
+                    <td colspan="3">存储参考帧/待显示帧</td>
                 </tr>
             </table>
         </div>
@@ -4641,7 +4643,7 @@ x265.exe --abr-ladder 1440p8000_2160p11000_2160p16000.txt --fps 59.94 --input-de
         <p>如电脑连接超过一台打印机，超过一个网卡（如有线 + 无线）就称为多节点部署。此处特指 CPU 节点——同主板上超过一颗处理器以及其对应内存的系统环境。这种环境的缺点是节点 0 的处理器访问节点 1 的内存的延迟太大，所以要限制软件只占用一个节点的 CPU 核心（如虚拟机绑法）。</p>
 
         <code class="code-bold">--pools</code>
-        <p class="font-monospace pl-5 m-0 overflow-auto">&lt;整数/加减符“,,,”，默认*（占用任意节点电脑的全部线程）&gt;x264 中 <code>--threads</code> 的升级版。+代表全部处理器硬件线程/逻辑核心数， “-” 代表不使用处理器，数字代表占用多少个线程：</p>
+        <p class="font-monospace pl-5 m-0 overflow-auto">&lt;整数/加减符“,,,”，默认*（占用任意节点电脑的全部线程）&gt;x264 中 <code>--threads</code> 的升级版。+代表全部处理器硬件线程/逻辑核心数， “-”代表不使用处理器，数字代表占用多少个线程：</p>
         <ul class="font-monospace pl-5 text-smaller">
             <li>例如<span class="text-blue-emph">pools +,-,-,-</span>表明电脑有 4 个 CPU 节点，使用首个节点</li>
             <li>设为<span class="text-blue-emph">pools none</span>时关闭</li>
@@ -4678,22 +4680,22 @@ int x265_param_parse(x265_param* p, const char* name, const char* value)
 #if X265_ARCH_X86
         if (!strcasecmp(value, "avx512"))
         {
-            p->cpuid = X265_NS::cpu_detect(true); // 指定函数内的 bEnableavx512（启用 AVX-512）变量为 true
-            if (!(p->cpuid & X265_CPU_AVX512)) // 检查判断是否支持开启 AVX512 变量的赋值情况
+            p-&gt;cpuid = X265_NS::cpu_detect(true); // 指定函数内的 bEnableavx512（启用 AVX-512）变量为 true
+            if (!(p-&gt;cpuid & X265_CPU_AVX512)) // 检查判断是否支持开启 AVX512 变量的赋值情况
                 x265_log(p, X265_LOG_WARNING, "AVX512 is not supported\n"); // 如果处理器实际上不支持 AVX-512，则抛出警告
         }
         else
         {
             if (bValueWasNull)
-                p->cpuid = atobool(value);
+                p-&gt;cpuid = atobool(value);
             else
-                p->cpuid = parseCpuName(value, bError, false); // 指定函数内的 bEnableavx512（第三）变量为 false
+                p-&gt;cpuid = parseCpuName(value, bError, false); // 指定函数内的 bEnableavx512（第三）变量为 false
         }
 #else
         if (bValueWasNull)
-            p->cpuid = atobool(value);
+            p-&gt;cpuid = atobool(value);
         else
-            p->cpuid = parseCpuName(value, bError, false); // 指定函数内的 bEnableavx512（第三）变量为 false
+            p-&gt;cpuid = parseCpuName(value, bError, false); // 指定函数内的 bEnableavx512（第三）变量为 false
 #endif
     }
     ......
@@ -4793,7 +4795,7 @@ uint32_t cpu_detect(bool benableavx512)
         }
     }
 
-    if (max_basic_cap >= 7)
+    if (max_basic_cap &gt;= 7)
     {
         PFX(cpu_cpuid)(7, &eax, &ebx, &ecx, &edx);
         /* AVX2 requires OS support, but BMI1/2 don't. */
@@ -6016,9 +6018,9 @@ ffmpeg.exe -i "源" -c:v copy -vbsf hevc_mp4toannexb -f hevc - | dovi_tool.exe e
     <!-- Footer -->
     <footer class="py-3 my-4 align-items-center border-top">
         <p>联系：
-            <a href='https://github.com/iAvoe/'>GitHub</a>，
+            <a href="https://github.com/iAvoe/">GitHub</a>，
             <a href="https://github.com/iAvoe/x265-web-tutorial/issues">GitHub Issues</a>，
-            <a href='https://jq.qq.com/?_wv=1027&k=5YJFXyf'>QQ 群：691892901</a>
+            <a href="https://jq.qq.com/?_wv=1027&k=5YJFXyf">QQ 群：691892901</a>
         </p>
         <p>教程地图、工具下载：
             <a href="https://iavoe.github.io/">iavoe.github.io</a>
